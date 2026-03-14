@@ -15,6 +15,20 @@ class BrandSalesTable extends Component
 {
     use WithPagination;
 
+    public function placeholder(): string
+    {
+        return <<<'HTML'
+        <div class="animate-pulse space-y-3">
+            <div class="h-10 bg-gray-200 dark:bg-gray-700 rounded-t-xl"></div>
+            <div class="h-8 bg-gray-100 dark:bg-gray-800 rounded"></div>
+            <div class="h-8 bg-gray-100 dark:bg-gray-800 rounded"></div>
+            <div class="h-8 bg-gray-100 dark:bg-gray-800 rounded"></div>
+            <div class="h-8 bg-gray-100 dark:bg-gray-800 rounded"></div>
+        </div>
+        HTML;
+    }
+
+
     public ?int $quantity = 20;
 
     /**

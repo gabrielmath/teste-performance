@@ -18,6 +18,21 @@ class ProductsTable extends Component
 {
     use WithPagination;
 
+    public function placeholder(): string
+    {
+        return <<<'HTML'
+        <div class="animate-pulse space-y-4">
+            <div class="grid grid-cols-3 gap-4">
+                <div class="h-10 bg-gray-200 dark:bg-gray-700 rounded-lg"></div>
+                <div class="h-10 bg-gray-200 dark:bg-gray-700 rounded-lg"></div>
+                <div class="h-10 bg-gray-200 dark:bg-gray-700 rounded-lg"></div>
+            </div>
+            <div class="h-64 bg-gray-100 dark:bg-gray-800 rounded-xl"></div>
+        </div>
+        HTML;
+    }
+
+
     public ?int $fabricanteId = null;
     public ?int $marcaId = null;
     public ?string $search = null;

@@ -11,6 +11,15 @@ use Livewire\Component;
 
 class SalesChart extends Component
 {
+    public function placeholder(): string
+    {
+        return <<<'HTML'
+        <div class="animate-pulse">
+            <div class="h-64 bg-gray-200 dark:bg-gray-700 rounded-xl"></div>
+        </div>
+        HTML;
+    }
+
     public string $period = '7d';
 
     /**

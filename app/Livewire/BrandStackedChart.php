@@ -11,6 +11,15 @@ use Livewire\Component;
 
 class BrandStackedChart extends Component
 {
+    public function placeholder(): string
+    {
+        return <<<'HTML'
+        <div class="animate-pulse">
+            <div class="h-72 bg-gray-200 dark:bg-gray-700 rounded-xl"></div>
+        </div>
+        HTML;
+    }
+
     /**
      * Retorna dados para o gráfico de barras empilhadas 100%.
      * Limita ao top 10 marcas + "Outros" nos últimos 3 meses.
