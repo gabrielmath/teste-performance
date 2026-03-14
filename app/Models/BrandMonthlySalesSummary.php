@@ -11,6 +11,8 @@ class BrandMonthlySalesSummary extends Model
 {
     protected $table = 'brand_monthly_sales_summary';
 
+    public $timestamps = false; // MV não possui colunas de timestamp geridas pelo Eloquent
+
     protected $fillable = [
         'marca_id',
         'year_month',

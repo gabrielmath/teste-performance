@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
     {
         // Otimização para grandes volumes
         DB::connection()->disableQueryLog();
-        
+
         $this->command->info('Iniciando criacao de Fabricantes, Marcas e Produtos (Volume Massivo)...');
 
         for ($i = 1; $i <= 3000; $i++) {
@@ -43,7 +43,7 @@ class DatabaseSeeder extends Seeder
 
                 $qtdProdutos = rand(200, 2000);
                 $batchProdutos = [];
-                
+
                 for ($k = 1; $k <= $qtdProdutos; $k++) {
                     $cost = rand(500, 100000); // R$ 5,00 a R$ 1.000,00
                     $batchProdutos[] = [
@@ -88,19 +88,19 @@ class DatabaseSeeder extends Seeder
             $checkMonthYear = $startDate->format('m/Y');
             if ($checkMonthYear !== $currentMonthYear) {
                 $currentMonthYear = $checkMonthYear;
-                
+
                 // Se for o mês atual, fator é 1.0. Caso contrário, variação de -5% a +10%
                 if ($startDate->isCurrentMonth() && $startDate->isCurrentYear()) {
                     $monthFactor = 1.0;
                 } else {
                     $monthFactor = 1 + (rand(-5, 10) / 100);
                 }
-                
+
                 $this->command->info("Processando mes: {$currentMonthYear} | Fator de preco: " . number_format($monthFactor, 2));
             }
 
             $vendasNoDia = rand(50, 100);
-            
+
             for ($v = 0; $v < $vendasNoDia; $v++) {
                 $saleId = DB::table('sales')->insertGetId([
                     'total_amount' => 0,
@@ -119,7 +119,7 @@ class DatabaseSeeder extends Seeder
                     $qty = rand(1, 10);
                     // Preço de venda com variação do mês (arredondado para inteiro/centavos)
                     $priceAtPurchase = (int) round($prod->sales_price * $monthFactor);
-                    
+
                     $batchItens[] = [
                         'sale_id' => $saleId,
                         'product_id' => $prod->id,
@@ -128,17 +128,17 @@ class DatabaseSeeder extends Seeder
                         'created_at' => $startDate,
                         'updated_at' => $startDate,
                     ];
-                    
+
                     $totalPedido += ($priceAtPurchase * $qty);
                 }
 
                 DB::table('carrinho')->insert($batchItens);
                 DB::table('sales')->where('id', $saleId)->update(['total_amount' => $totalPedido]);
             }
-            
+
             $startDate->addDay();
         }
-        
+
         $this->command->info('Seed concluida com sucesso!');
     }
 }

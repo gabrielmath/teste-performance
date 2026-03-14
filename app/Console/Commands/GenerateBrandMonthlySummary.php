@@ -24,32 +24,28 @@ class GenerateBrandMonthlySummary extends Command
      */
     public function handle(): int
     {
-        $this->info('Limpando tabela de resumo existente...');
-        DB::table('brand_monthly_sales_summary')->truncate();
+        $this->info('Iniciando atualização da Materialized View de vendas por marca...');
 
-        $this->info('Gerando resumo mensal de vendas por marca...');
+        try {
+            // O comando REFRESH MATERIALIZED VIEW CONCURRENTLY permite atualizar os dados
+            // sem bloquear as consultas de leitura que estão acontecendo no Dashboard.
+            // Para funcionar, a view precisa ter um índice único (já criado na migration).
+            DB::statement("REFRESH MATERIALIZED VIEW CONCURRENTLY brand_monthly_sales_summary");
 
-        $query = "
-            INSERT INTO brand_monthly_sales_summary (marca_id, year_month, total_sales, total_quantity, order_count, created_at, updated_at)
-            SELECT
-                p.marca_id,
-                TO_CHAR(s.created_at, 'YYYY-MM') AS year_month,
-                SUM(c.price_at_purchase * c.quantity) AS total_sales,
-                SUM(c.quantity) AS total_quantity,
-                COUNT(DISTINCT c.sale_id) AS order_count,
-                NOW() AS created_at,
-                NOW() AS updated_at
-            FROM carrinho c
-            INNER JOIN sales s ON c.sale_id = s.id
-            INNER JOIN produtos p ON c.product_id = p.id
-            GROUP BY p.marca_id, TO_CHAR(s.created_at, 'YYYY-MM')
-            ORDER BY year_month, p.marca_id
-        ";
+            $this->info("Materialized View atualizada com sucesso via REFRESH CONCURRENTLY!");
+        } catch (\Exception $e) {
+            $this->warn("Falha no refresh concorrente: " . $e->getMessage());
+            $this->info("Tentando refresh simples (pode ocorrer um breve bloqueio de leitura)...");
 
-        DB::statement($query);
+            // Caso falhe (ex: se a view estiver completamente vazia e nunca teve um refresh),
+            // tentamos o refresh normal.
+            DB::statement("REFRESH MATERIALIZED VIEW brand_monthly_sales_summary");
+
+            $this->info("Materialized View atualizada com sucesso via REFRESH simples.");
+        }
 
         $totalRecords = DB::table('brand_monthly_sales_summary')->count();
-        $this->info("Resumo gerado com sucesso! Total de registros: {$totalRecords}");
+        $this->info("Total de registros na View: {$totalRecords}");
 
         return Command::SUCCESS;
     }
