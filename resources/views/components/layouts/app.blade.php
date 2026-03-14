@@ -8,6 +8,7 @@
   <title>{{ $title ?? config('app.name') }}</title>
 
   <tallstackui:script />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   @livewireStyles
   @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -33,7 +34,7 @@
 
     <x-slot:menu>
       <x-side-bar>
-        <x-side-bar.item text="Home" icon="home" :route="route('dashboard')" />
+        <x-side-bar.item text="Dashboard" icon="chart-bar" :route="route('dashboard')" />
         {{-- <x-side-bar.item text="Settings" icon="cog" :route="route('settings')" /> --}}
         <x-slot:footer>
           <p class="text-sm text-gray-500">v3.0.0</p>
