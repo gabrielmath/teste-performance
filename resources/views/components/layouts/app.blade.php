@@ -18,26 +18,22 @@
     <x-slot:header>
       <x-layout.header>
         <x-slot:left>
-
           <x-theme-switch simple x-on:click="darkTheme = !darkTheme" />
         </x-slot:left>
-        {{-- <x-slot:right>
-          <x-dropdown text="Hello, {{ auth()->user()->name }}!">
-            <form method="POST" action="{{ route('logout') }}">
-              @csrf
-              <x-dropdown.items text="Logout" onclick="event.preventDefault(); this.closest('form').submit();" />
-            </form>
-          </x-dropdown>
-        </x-slot:right> --}}
       </x-layout.header>
     </x-slot:header>
 
     <x-slot:menu>
       <x-side-bar>
+        <x-slot:brand>
+          <img
+            src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg"
+            alt="Logo" class="max-w-52" />
+        </x-slot:brand>
         <x-side-bar.item text="Dashboard" icon="chart-bar" :route="route('dashboard')" />
-        {{-- <x-side-bar.item text="Settings" icon="cog" :route="route('settings')" /> --}}
         <x-slot:footer>
-          <p class="text-sm text-gray-500">v3.0.0</p>
+          <p class="text-xs text-gray-500 dark:text-gray-200">Teste Técnico - Performance
+          </p>
         </x-slot:footer>
       </x-side-bar>
     </x-slot:menu>
