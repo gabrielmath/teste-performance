@@ -51,13 +51,14 @@ class Products extends Component
      * Retorna a lista de fabricantes para o select.
      * @return Collection
      */
-    #[Computed(cache: true)]
+    #[Computed]
     public function fabricantes(): Collection
     {
         return Fabricante::query()
             ->select('id', 'name')
-            ->orderBy('name')
             ->get()
+            ->sortBy(fn($f) => $f->name, SORT_NATURAL | SORT_FLAG_CASE)
+            ->values()
             ->map(fn (Fabricante $f) => ['id' => $f->id, 'name' => $f->name]);
     }
 
@@ -75,8 +76,9 @@ class Products extends Component
         return Marca::query()
             ->select('id', 'name')
             ->where('fabricante_id', $this->fabricanteId)
-            ->orderBy('name')
             ->get()
+            ->sortBy(fn($m) => $m->name, SORT_NATURAL | SORT_FLAG_CASE)
+            ->values()
             ->map(fn (Marca $m) => ['id' => $m->id, 'name' => $m->name]);
     }
 
