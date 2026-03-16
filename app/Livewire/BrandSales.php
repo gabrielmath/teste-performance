@@ -5,16 +5,19 @@ declare(strict_types=1);
 namespace App\Livewire;
 
 use App\Models\BrandMonthlySalesSummary;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-class BrandSalesTable extends Component
+class BrandSales extends Component
 {
     use WithPagination;
 
+    /**
+     * Retorna o HTML do placeholder de carregamento.
+     * @return string
+     */
     public function placeholder(): string
     {
         return <<<'HTML'
@@ -32,9 +35,8 @@ class BrandSalesTable extends Component
     public ?int $quantity = 20;
 
     /**
-     * Retorna os meses disponíveis para exibição (últimos 6 meses).
-     *
-     * @return list<string>
+     * Retorna os meses disponíveis para exibição.
+     * @return array
      */
     #[Computed(cache: true)]
     public function months(): array
@@ -50,15 +52,18 @@ class BrandSalesTable extends Component
             ->toArray();
     }
 
+    /**
+     * Renderiza a view do componente com os dados pivotados.
+     * @return \Illuminate\Contracts\View\View
+     */
     public function render(): \Illuminate\Contracts\View\View
     {
         $months = $this->months;
 
-        // Query com pivot dinâmico usando conditional aggregation
         $query = BrandMonthlySalesSummary::query()
-            ->select('marca_id')
-            ->selectRaw('(SELECT m.name FROM marcas m WHERE m.id = brand_monthly_sales_summary.marca_id LIMIT 1) as marca_name')
-            ->selectRaw('SUM(total_sales) as grand_total');
+            ->select('brand_monthly_sales_summary.marca_id', 'marcas.name as marca_name')
+            ->selectRaw('SUM(total_sales) as grand_total')
+            ->join('marcas', 'marcas.id', '=', 'brand_monthly_sales_summary.marca_id');
 
         foreach ($months as $month) {
             $query->selectRaw(
@@ -68,11 +73,10 @@ class BrandSalesTable extends Component
         }
 
         $rows = $query
-            ->groupBy('marca_id')
+            ->groupBy('brand_monthly_sales_summary.marca_id', 'marcas.name')
             ->orderByDesc('grand_total')
             ->paginate($this->quantity);
 
-        // Formata os valores para exibição
         $rows->getCollection()->transform(function ($row) use ($months) {
             $row->grand_total_formatted = 'R$ ' . number_format($row->grand_total / 100, 2, ',', '.');
             foreach ($months as $month) {
@@ -84,7 +88,7 @@ class BrandSalesTable extends Component
             return $row;
         });
 
-        return view('livewire.brand-sales-table', [
+        return view('livewire.brand-sales', [
             'rows' => $rows,
             'months' => $months,
         ]);

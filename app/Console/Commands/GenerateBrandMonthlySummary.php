@@ -20,27 +20,21 @@ class GenerateBrandMonthlySummary extends Command
     protected $description = 'Gera/atualiza a tabela de resumo mensal de vendas por marca a partir dos dados de carrinho e vendas.';
 
     /**
-     * Execute the console command.
+     * Executa o comando para atualizar a Materialized View.
+     * @return int
      */
     public function handle(): int
     {
         $this->info('Iniciando atualização da Materialized View de vendas por marca...');
 
         try {
-            // O comando REFRESH MATERIALIZED VIEW CONCURRENTLY permite atualizar os dados
-            // sem bloquear as consultas de leitura que estão acontecendo no Dashboard.
-            // Para funcionar, a view precisa ter um índice único (já criado na migration).
             DB::statement("REFRESH MATERIALIZED VIEW CONCURRENTLY brand_monthly_sales_summary");
-
             $this->info("Materialized View atualizada com sucesso via REFRESH CONCURRENTLY!");
         } catch (\Exception $e) {
             $this->warn("Falha no refresh concorrente: " . $e->getMessage());
-            $this->info("Tentando refresh simples (pode ocorrer um breve bloqueio de leitura)...");
+            $this->info("Tentando refresh simples...");
 
-            // Caso falhe (ex: se a view estiver completamente vazia e nunca teve um refresh),
-            // tentamos o refresh normal.
             DB::statement("REFRESH MATERIALIZED VIEW brand_monthly_sales_summary");
-
             $this->info("Materialized View atualizada com sucesso via REFRESH simples.");
         }
 
