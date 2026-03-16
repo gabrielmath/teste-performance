@@ -101,7 +101,7 @@ você tem liberdade para criar mais estruturas, ou o que jugar necessário para 
 
 Para este desafio, explorei duas abordagens distintas para lidar com a agregação de dados massivos:
 
-- **[Solução com Tabela de Resumo](https://github.com/gabrielmath/teste-performance/blob/develop/readme.md)**: Utiliza uma tabela comum e Jobs agendados para atualização periódica. (Foco em compatibilidade e controle via App).
+- **[Solução com Tabela de Resumo](https://github.com/gabrielmath/teste-performance/blob/develop/README.md)**: Utiliza uma tabela comum e Jobs agendados para atualização periódica. (Foco em compatibilidade e controle via App).
 - **[Solução com Materialized View (Oficial)](https://github.com/gabrielmath/teste-performance/blob/main/readme_mv.md)**: Utiliza recursos nativos do PostgreSQL para agregação e refresh concorrente. (Foco em performance bruta e integridade).
 
 **Justificativa da Decisão Final (Materialized Views):**
