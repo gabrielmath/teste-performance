@@ -20,7 +20,8 @@ class GenerateBrandMonthlySummary extends Command
     protected $description = 'Gera/atualiza a tabela de resumo mensal de vendas por marca a partir dos dados de carrinho e vendas.';
 
     /**
-     * Execute the console command.
+     * Executa o comando para gerar o resumo mensal de vendas.
+     * @return int
      */
     public function handle(): int
     {

@@ -22,7 +22,7 @@
           <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">
             📦 Produtos
           </h2>
-          <livewire:products-table lazy />
+          <livewire:products lazy />
         </div>
       </div>
     </x-tab.items>
@@ -35,7 +35,7 @@
           <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">
             💰 Vendas por Marca (Mensal)
           </h2>
-          <livewire:brand-sales-table lazy />
+          <livewire:brand-sales lazy />
         </div>
 
         {{-- Gráfico Empilhado 100% --}}

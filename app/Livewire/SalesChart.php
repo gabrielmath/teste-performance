@@ -11,6 +11,10 @@ use Livewire\Component;
 
 class SalesChart extends Component
 {
+    /**
+     * Retorna o HTML do placeholder de carregamento.
+     * @return string
+     */
     public function placeholder(): string
     {
         return <<<'HTML'
@@ -24,8 +28,7 @@ class SalesChart extends Component
 
     /**
      * Retorna os dados do gráfico de vendas agrupados por dia.
-     *
-     * @return array{labels: list<string>, data: list<int>}
+     * @return array
      */
     #[Computed]
     public function chartData(): array
@@ -50,6 +53,10 @@ class SalesChart extends Component
         ];
     }
 
+    /**
+     * Renderiza a view do componente com os dados do gráfico.
+     * @return \Illuminate\Contracts\View\View
+     */
     public function render(): \Illuminate\Contracts\View\View
     {
         return view('livewire.sales-chart', [

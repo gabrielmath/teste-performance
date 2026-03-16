@@ -13,11 +13,14 @@ use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Livewire\WithPagination;
-
-class ProductsTable extends Component
+class Products extends Component
 {
     use WithPagination;
 
+    /**
+     * Retorna o HTML do placeholder de carregamento.
+     * @return string
+     */
     public function placeholder(): string
     {
         return <<<'HTML'
@@ -44,9 +47,8 @@ class ProductsTable extends Component
     ];
 
     /**
-     * Lista de fabricantes para o select.
-     *
-     * @return Collection<int, array{id: int, name: string}>
+     * Retorna a lista de fabricantes para o select.
+     * @return Collection
      */
     #[Computed(cache: true)]
     public function fabricantes(): Collection
@@ -59,9 +61,8 @@ class ProductsTable extends Component
     }
 
     /**
-     * Lista de marcas filtradas pelo fabricante selecionado.
-     *
-     * @return Collection<int, array{id: int, name: string}>
+     * Retorna a lista de marcas filtradas por fabricante.
+     * @return Collection
      */
     #[Computed]
     public function marcas(): Collection
@@ -79,7 +80,8 @@ class ProductsTable extends Component
     }
 
     /**
-     * Quando Fabricante muda, reseta a Marca.
+     * Reseta a marca e a página quando o fabricante muda.
+     * @return void
      */
     public function updatedFabricanteId(): void
     {
@@ -88,7 +90,8 @@ class ProductsTable extends Component
     }
 
     /**
-     * Quando Marca muda, reseta a página.
+     * Reseta a página quando a marca muda.
+     * @return void
      */
     public function updatedMarcaId(): void
     {
@@ -96,7 +99,8 @@ class ProductsTable extends Component
     }
 
     /**
-     * Quando busca muda, reseta a página.
+     * Reseta a página quando a busca muda.
+     * @return void
      */
     public function updatedSearch(): void
     {
@@ -104,9 +108,11 @@ class ProductsTable extends Component
     }
 
     /**
-     * Headers da tabela TallStack UI.
+     * Retorna os headers da tabela.
+     * @return array
      */
-    public function getHeadersProperty(): array
+    #[Computed]
+    public function headers(): array
     {
         return [
             ['index' => 'id', 'label' => '#'],
@@ -119,9 +125,11 @@ class ProductsTable extends Component
     }
 
     /**
-     * Rows paginados da tabela.
+     * Retorna os produtos paginados.
+     * @return LengthAwarePaginator
      */
-    public function getRowsProperty(): LengthAwarePaginator
+    #[Computed]
+    public function rows(): LengthAwarePaginator
     {
         return Produto::query()
             ->select(
@@ -147,17 +155,20 @@ class ProductsTable extends Component
             ->paginate($this->quantity);
     }
 
+    /**
+     * Renderiza a view do componente.
+     * @return \Illuminate\Contracts\View\View
+     */
     public function render(): \Illuminate\Contracts\View\View
     {
         $rows = $this->rows;
 
-        // Adiciona campo de preço formatado sem query extra
         $rows->getCollection()->transform(function (Produto $produto) {
             $produto->formatted_price = 'R$ ' . number_format($produto->sales_price / 100, 2, ',', '.');
             return $produto;
         });
 
-        return view('livewire.products-table', [
+        return view('livewire.products', [
             'headers' => $this->headers,
             'rows' => $rows,
         ]);
